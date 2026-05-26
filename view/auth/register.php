@@ -143,6 +143,17 @@
     box-shadow: 0 0 12px rgba(244, 109, 68, 0.25);
 }
 
+.field-error {
+
+    color: red;
+
+    font-size: 13px;
+
+    display: block;
+
+    margin-bottom: 12px;
+}
+
 /* ===== BUTTON ===== */
 .register-card button {
 
@@ -230,11 +241,51 @@
 
     <h2>Register</h2>
 
-    <?php if (!empty($error)): ?>
-        <div class="error-box"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></div>
-    <?php endif; ?>
 
-    <input type="text" name="username" placeholder="Username" required value="<?php echo htmlspecialchars($old['username'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+            <!-- USERNAME -->
+            <input 
+                type="text" 
+                name="username" 
+                placeholder="Username"
+                value="<?= htmlspecialchars($old['username'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+            >
+
+            <span class="field-error">
+                <?= $error['username'] ?? '' ?>
+            </span>
+
+            <!-- EMAIL -->
+            <input 
+                type="email" 
+                name="email" 
+                placeholder="Email"
+                value="<?= htmlspecialchars($old['email'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+            >
+
+            <span class="field-error">
+                <?= $error['email'] ?? '' ?>
+            </span>
+
+            <!-- PASSWORD -->
+            <input 
+                type="password" 
+                name="password" 
+                placeholder="Password"
+            >
+
+            <span class="field-error">
+                <?= $error['password'] ?? '' ?>
+            </span>
+
+            <button type="submit">Register</button>
+
+            <p class="login-link-text">
+                Already have an account?
+                <a href="index.php?page=login">Login here</a>
+            </p>
+
+
+    <!-- <input type="text" name="username" placeholder="Username" required value="<?php echo htmlspecialchars($old['username'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
     <br>
 
     <input type="email" name="email" placeholder="Email" required value="<?php echo htmlspecialchars($old['email'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
@@ -244,7 +295,7 @@
     <br>
 
     <button type="submit">Register</button>
-
+ --> 
             <!-- <p class="login-link-text">
             <a href="index.php?page=login">Login here</a>
         </p> -->

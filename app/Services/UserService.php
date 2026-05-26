@@ -3,14 +3,72 @@
 namespace App\Services;
 
 use App\Repositories\UserRepository;
+use App\Validators\UserValidator;
 
 class UserService
 {
     private UserRepository $repo;
+    private UserValidator $validator;
 
-    public function __construct(UserRepository $repo)
+        public function register(array $data): array
+    {
+        $errors = $this->validator->validateRegister($data);
+
+        if (!empty($errors)) {
+            return [
+                'success' => false,
+                'errors' => $errors
+            ];
+        }
+
+        // business logic (not controller)
+        $data['password'] = password_hash($data['password'], PASSWORD_BCRYPT);
+
+        $this->repo->create($data);
+
+        return [
+            'success' => true
+        ];
+    }
+
+    public function login(array $data): array
+    {
+        $errors = $this->validator->validateLogin($data);
+
+        if (!empty($errors)) {
+            return [
+                'success' => false,
+                'errors' => $errors
+            ];
+        }
+
+        $user = $this->repo->findByEmail($data['email']);
+
+    if (!$user) {
+        return [
+            'success' => false,
+            'errors' => ['email' => 'User not found']
+        ];
+    }
+
+    // 3. verify password
+    if (!password_verify($data['password'], $user['password'])) {
+        return [
+            'success' => false,
+            'errors' => ['password' => 'Incorrect password']
+        ];
+    }
+
+    return [
+        'success' => true,
+        'user' => $user
+    ];
+}
+
+    public function __construct(UserRepository $repo, UserValidator $validator)
     {
         $this->repo = $repo;
+           $this->validator = $validator;
     }
 
     public function getUsers(): array

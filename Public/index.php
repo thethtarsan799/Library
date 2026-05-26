@@ -34,6 +34,7 @@ use App\Repositories\UserRepository;
 use App\Services\CatalogService;
 use App\Services\FormatService;
 use App\Services\UserService;
+use App\Validators\UserValidator;
 use App\Controllers\Api\ApiUserController;
 
 
@@ -110,7 +111,8 @@ $formatService  = new FormatService($formatRepo);
 // $authController = new AuthController($userService);
 
 $userRepo = new UserRepository($db);
-$userService = new UserService($userRepo);
+$userValidator = new UserValidator();
+$userService = new UserService($userRepo, $userValidator);
 $authController = new AuthController($userService);
 
 $page = $_GET['page'] ?? 'login';

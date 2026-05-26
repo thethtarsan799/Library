@@ -3,29 +3,30 @@
 <style>
 
 /* ===== PAGE BACKGROUND ===== */
-.auth-container {
+.login-container {
     display: flex;
     justify-content: center;
     align-items: center;
+
     min-height: 85vh;
     padding: 20px;
 
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
-    /* warm orange gradient */
-    background: linear-gradient(135deg, #fff1eb, #ffd8cc);
+    background: linear-gradient(135deg, #fff2ed, #ffd9cc);
 }
 
 /* ===== LOGIN CARD ===== */
-.auth-card {
+.login-card {
+
     width: 100%;
-    max-width: 420px;
+    max-width: 430px;
 
     background: rgba(255,255,255,0.92);
 
     padding: 45px 35px;
 
-    border-radius: 28px;
+    border-radius: 30px;
 
     position: relative;
     overflow: hidden;
@@ -35,15 +36,16 @@
     border: 1px solid rgba(255,255,255,0.5);
 
     box-shadow:
-        0 15px 35px rgba(244, 109, 68, 0.18),
+        0 15px 40px rgba(244, 109, 68, 0.18),
         0 5px 15px rgba(0,0,0,0.08);
 
-    animation: cardShow 0.5s ease;
+    animation: showCard 0.5s ease;
 }
 
-/* decorative glow */
-.auth-card::before {
+/* decorative circles */
+.login-card::before {
     content: "";
+
     position: absolute;
 
     width: 180px;
@@ -53,20 +55,21 @@
 
     border-radius: 50%;
 
-    top: -80px;
-    right: -80px;
+    top: -90px;
+    right: -90px;
 
     opacity: 0.12;
 }
 
-.auth-card::after {
+.login-card::after {
     content: "";
+
     position: absolute;
 
     width: 160px;
     height: 160px;
 
-    background: #ffb199;
+    background: #ffb39c;
 
     border-radius: 50%;
 
@@ -77,10 +80,11 @@
 }
 
 /* animation */
-@keyframes cardShow {
+@keyframes showCard {
+
     from {
         opacity: 0;
-        transform: translateY(25px) scale(0.97);
+        transform: translateY(25px) scale(0.96);
     }
 
     to {
@@ -90,12 +94,13 @@
 }
 
 /* ===== TITLE ===== */
-.auth-card h2 {
+.login-card h2 {
+
     text-align: center;
 
-    font-size: 34px;
-
     margin-bottom: 28px;
+
+    font-size: 34px;
 
     color: #f46d44;
 
@@ -105,8 +110,7 @@
 }
 
 /* ===== INPUTS ===== */
-.auth-card input[type="email"],
-.auth-card input[type="password"] {
+.login-card input {
 
     width: 100%;
 
@@ -116,7 +120,7 @@
 
     border-radius: 14px;
 
-    border: 2px solid #ffe0d6;
+    border: 2px solid #ffe2d9;
 
     background: #fffaf8;
 
@@ -130,7 +134,7 @@
 }
 
 /* focus effect */
-.auth-card input:focus {
+.login-card input:focus {
 
     border-color: #f46d44;
 
@@ -139,8 +143,22 @@
     box-shadow: 0 0 12px rgba(244, 109, 68, 0.25);
 }
 
+/* ===== ERROR TEXT ===== */
+.field-error {
+
+    color: red;
+
+    font-size: 13px;
+
+    display: block;
+
+    margin-top: -10px;
+
+    margin-bottom: 12px;
+}
+
 /* ===== BUTTON ===== */
-.auth-card button {
+.login-card button {
 
     width: 100%;
 
@@ -161,91 +179,88 @@
     cursor: pointer;
 
     transition: all 0.3s ease;
+
+    margin-top: 8px;
 }
 
 /* hover */
-.auth-card button:hover {
+.login-card button:hover {
 
     transform: translateY(-3px);
 
-    box-shadow: 0 12px 25px rgba(244, 109, 68, 0.35);
+    box-shadow: 0 12px 24px rgba(244, 109, 68, 0.35);
 }
 
-/* ===== TEXT ===== */
-.auth-card p {
+/* ===== REGISTER TEXT ===== */
+.register-link-text {
 
     text-align: center;
 
-    margin-top: 20px;
-
-    color: #666;
+    margin-top: 22px;
 
     font-size: 14px;
+
+    color: #666;
 }
 
 /* link */
-.auth-card a {
+.register-link-text a {
 
     color: #f46d44;
 
-    text-decoration: none;
-
     font-weight: 700;
+
+    text-decoration: none;
 }
 
-.auth-card a:hover {
+.register-link-text a:hover {
     text-decoration: underline;
-}
-
-/* ===== ERROR BOX ===== */
-.error-box {
-
-    background: #ffe7df;
-
-    color: #d84315;
-
-    padding: 12px;
-
-    border-radius: 12px;
-
-    margin-bottom: 15px;
-
-    font-size: 14px;
 }
 
 </style>
 
-<div class="auth-container">
+<div class="login-container">
 
-    <div class="auth-card">
+    <div class="login-card">
 
-<form method="POST" action="index.php?page=login-submit">
+        <form method="POST" action="index.php?page=login-submit">
 
-    <h2>Login</h2>
+            <h2>Login</h2>
 
-    <input type="email" name="email" placeholder="Email" required>
-    <br>
+            <!-- EMAIL -->
+            <input 
+                type="email" 
+                name="email" 
+                placeholder="Email"
+                value="<?= htmlspecialchars($old['email'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+            >
 
-    <input type="password" name="password" placeholder="Password" required>
-    <br>
+            <span class="field-error">
+                <?= $error['email'] ?? '' ?>
+            </span>
 
-    <input type="hidden" name="redirect"
-           value="<?= htmlspecialchars($_GET['redirect'] ?? 'index.php?page=home') ?>">
+            <!-- PASSWORD -->
+            <input 
+                type="password" 
+                name="password" 
+                placeholder="Password"
+            >
 
+            <span class="field-error">
+                <?= $error['password'] ?? '' ?>
+            </span>
 
-    <button type="submit">Login</button>
+            <button type="submit">Login</button>
 
-    <input type="hidden" name="redirect" value="<?= $_GET['redirect'] ?? 'index.php?page=home' ?>">
+            <p class="register-link-text">
+                Don't have an account?
+                <a href="index.php?page=register">Register here</a>
+            </p>
 
-    <p>
-        Don't have an account?
-        <a href="<?= BASE_URL ?>/Public/index.php?page=register">Register here</a>
-    </p>
+        </form>
 
-
-
-
-</form>
-  </div>
+    </div>
 
 </div>
+
+<?php require BASE_PATH . '/view/layout/footer.php'; ?>
