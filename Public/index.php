@@ -1,15 +1,37 @@
 <?php
-
 /**
  * Front Controller
  * Main Application Entry
- */
+//  */
+// if (session_status() === PHP_SESSION_NONE) {
+//     session_start();
+// }
 session_start();
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 define('BASE_PATH', dirname(__DIR__));
 
+// $page = $_GET['page'] ?? 'login';
+
+// /*
+// |--------------------------------------------------------------------------
+// | STEP 5: AUTH GUARD (GLOBAL PROTECTION)
+// |--------------------------------------------------------------------------
+// */
+
+// $publicPages = [
+//     'login',
+//     'login-submit',
+//     'register',
+//     'register-submit'
+// ];
+
+// // if user NOT logged in AND page is not public → redirect login
+// if (!isset($_SESSION['user']) && !in_array($page, $publicPages)) {
+//     header("Location: /library/MediaLibrary-MVC-/Public/index.php?page=login");
+//     exit;
+// }
 /*
 |--------------------------------------------------------------------------
 | COMPOSER AUTOLOAD
@@ -34,7 +56,7 @@ use App\Repositories\UserRepository;
 use App\Services\CatalogService;
 use App\Services\FormatService;
 use App\Services\UserService;
-use App\Validators\UserValidator;
+use App\Validation\Validator;
 use App\Controllers\Api\ApiUserController;
 
 
@@ -111,12 +133,40 @@ $formatService  = new FormatService($formatRepo);
 // $authController = new AuthController($userService);
 
 $userRepo = new UserRepository($db);
-$userValidator = new UserValidator();
+$userValidator = new Validator();
 $userService = new UserService($userRepo, $userValidator);
 $authController = new AuthController($userService);
 
 $page = $_GET['page'] ?? 'login';
 // $page = $_GET['page'] ?? 'home';
+/*
+|--------------------------------------------------------------------------
+| AUTH GUARD
+|--------------------------------------------------------------------------
+*/
+
+$publicPages = [
+    'login',
+    'login-submit',
+    'register',
+    'register-submit',
+    // API ROUTES
+    'api-home',
+    'api-catalog',
+    'api-details',
+    'api-suggest',
+    'api-users',
+    'api-users-update',
+    'api-users-delete'
+];
+
+// if user NOT logged in
+if (!isset($_SESSION['user_id']) && !in_array($page, $publicPages)) {
+
+    header("Location: index.php?page=login");
+    exit;
+}
+
 
 switch ($page) {
 

@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Controllers;
+use App\Helper\Auth;
 
 /**
  * Base Controller
@@ -10,7 +11,14 @@ abstract class BaseController
 {
     /**
      * Render a view file
+     * 
+     * 
      */
+     protected function requireAuth(): void
+    {
+        Auth::requireLogin();
+    }
+
     protected function view(string $path, array $data = []): void
     {
         extract($data);

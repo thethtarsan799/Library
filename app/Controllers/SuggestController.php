@@ -2,11 +2,12 @@
 
 namespace App\Controllers;
 
+use App\Controllers\BaseController;
 use App\Services\FormatService;
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-class SuggestController
+class SuggestController extends BaseController
 {
     private FormatService $formatService;
 
@@ -20,6 +21,7 @@ class SuggestController
      */
     public function index(): void
     {
+        $this->requireAuth(); // 🔐 STEP 4 ADD HERE
         $pageTitle  = "Suggest a Media Item";
         $section    = "suggest";
         $hideSearch = true;
@@ -171,7 +173,7 @@ class SuggestController
         header(
             "Location: " .
                 BASE_URL .
-                "/public/index.php?page=suggest&status=thanks"
+                "/Public/index.php?page=suggest&status=thanks"
         );
 
         exit;

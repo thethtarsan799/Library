@@ -4,12 +4,14 @@ namespace App\Controllers;
 
 use App\Services\CatalogService;
 
+use App\Controllers\BaseController;
+
 /**
  * Handles displaying detailed information
  * for a single catalog item.
  */
 
-class DetailsController
+class DetailsController extends BaseController
 {
     private CatalogService $catalogService;
 
@@ -22,6 +24,7 @@ class DetailsController
     // Show item details page
     public function show()
     {
+         $this->requireAuth();
         // Validate item ID from URL
         $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 

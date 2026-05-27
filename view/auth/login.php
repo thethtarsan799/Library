@@ -219,6 +219,17 @@
 
 </style>
 
+<?php
+function displayError($error)
+{
+    if (is_array($error)) {
+        return htmlspecialchars($error[0] ?? '', ENT_QUOTES, 'UTF-8');
+    }
+
+    return htmlspecialchars($error ?? '', ENT_QUOTES, 'UTF-8');
+}
+?>
+
 <div class="login-container">
 
     <div class="login-card">
@@ -236,7 +247,7 @@
             >
 
             <span class="field-error">
-                <?= $error['email'] ?? '' ?>
+                <?= displayError($error['email'] ?? '') ?>
             </span>
 
             <!-- PASSWORD -->
@@ -247,7 +258,7 @@
             >
 
             <span class="field-error">
-                <?= $error['password'] ?? '' ?>
+                <?= displayError($error['password'] ?? '') ?>
             </span>
 
             <button type="submit">Login</button>

@@ -230,17 +230,27 @@
     font-size: 14px;
 }
 
+
 </style>
+
+<?php
+function displayError($error)
+{
+    if (is_array($error)) {
+        return htmlspecialchars($error[0] ?? '', ENT_QUOTES, 'UTF-8');
+    }
+
+    return htmlspecialchars($error ?? '', ENT_QUOTES, 'UTF-8');
+}
+?>
 
 <div class="register-container">
 
     <div class="register-card">
 
+        <form method="POST" action="index.php?page=register-submit">
 
-<form method="POST" action="index.php?page=register-submit">
-
-    <h2>Register</h2>
-
+            <h2>Register</h2>
 
             <!-- USERNAME -->
             <input 
@@ -251,7 +261,7 @@
             >
 
             <span class="field-error">
-                <?= $error['username'] ?? '' ?>
+                <?= displayError($error['username'] ?? '') ?>
             </span>
 
             <!-- EMAIL -->
@@ -263,7 +273,7 @@
             >
 
             <span class="field-error">
-                <?= $error['email'] ?? '' ?>
+                <?= displayError($error['email'] ?? '') ?>
             </span>
 
             <!-- PASSWORD -->
@@ -274,7 +284,7 @@
             >
 
             <span class="field-error">
-                <?= $error['password'] ?? '' ?>
+                <?= displayError($error['password'] ?? '') ?>
             </span>
 
             <button type="submit">Register</button>
@@ -285,20 +295,6 @@
             </p>
 
 
-    <!-- <input type="text" name="username" placeholder="Username" required value="<?php echo htmlspecialchars($old['username'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
-    <br>
-
-    <input type="email" name="email" placeholder="Email" required value="<?php echo htmlspecialchars($old['email'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
-    <br>
-
-    <input type="password" name="password" placeholder="Password" required>
-    <br>
-
-    <button type="submit">Register</button>
- --> 
-            <!-- <p class="login-link-text">
-            <a href="index.php?page=login">Login here</a>
-        </p> -->
 
 
 </form>

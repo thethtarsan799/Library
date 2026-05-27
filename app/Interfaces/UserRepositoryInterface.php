@@ -1,8 +1,6 @@
 <?php
 
-namespace App\Repositories\Contracts;
-
-use App\Models\User;
+namespace App\Interfaces;
 
 interface UserRepositoryInterface
 {

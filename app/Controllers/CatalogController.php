@@ -22,6 +22,7 @@ class CatalogController extends BaseController
 
     public function index(): void
     {
+         $this->requireAuth();
         $data = $this->catalogService->getCatalogPage($_GET);
 
         $this->view('catalog', $data);

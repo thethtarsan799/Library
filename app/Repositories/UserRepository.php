@@ -2,9 +2,10 @@
 
 namespace App\Repositories;
 
+use App\Interfaces\UserRepositoryInterface;
 use PDO;
 
-class UserRepository extends BaseRepository
+class UserRepository extends BaseRepository implements UserRepositoryInterface
 {
     protected string $table = 'users';
     protected string $primaryKey = 'user_id';
@@ -13,6 +14,8 @@ class UserRepository extends BaseRepository
     {
         parent::__construct($db);
     }
+
+    
 
     public function getById(int $id): ?array
     {

@@ -10,20 +10,23 @@ class User
     public string $password;
 
      // ✅ STEP 6: validation rules go here
-    public static function rules(): array
+ public static function rules(): array
     {
         return [
-            'username' => 'required|min:3',
-            'email'    => 'required|email',
-            'password' => 'required|min:6',
+            'username' => [
+                'required' => true,
+                'min' => 3,
+                'max' => 50,
+            ],
+            'email' => [
+                'required' => true,
+                'email' => true,
+                'max' => 100,
+            ],
+            'password' => [
+                'required' => true,
+                'min' => 6,
+            ],
         ];
     }
-
-    public static function loginRules(): array
-{
-    return [
-        'email'    => 'required|email',
-        'password' => 'required|min:6',
-    ];
-}
 }
