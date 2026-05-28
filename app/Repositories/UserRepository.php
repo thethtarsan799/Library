@@ -2,137 +2,59 @@
 
 namespace App\Repositories;
 
-use App\Interfaces\UserRepositoryInterface;
-use PDO;
+use App\Models\User;
 
-class UserRepository extends BaseRepository implements UserRepositoryInterface
+class UserRepository extends BaseRepository
 {
     protected string $table = 'users';
-    protected string $primaryKey = 'user_id';
+    protected string $primaryKey = 'id';
 
-    public function __construct(PDO $db)
-    {
-        parent::__construct($db);
-    }
-
-    
-
-    public function getById(int $id): ?array
-    {
-        $result = $this->db->prepare(
-            "SELECT * FROM {$this->table} WHERE {$this->primaryKey} = :id"
-        );
-
-        $result->bindParam(':id', $id, PDO::PARAM_INT);
-        $result->execute();
-
-        $user = $result->fetch(PDO::FETCH_ASSOC);
-        $result->closeCursor();
-
-        return $user === false ? null : $user;
-    }
-
-    public function create(array $data): bool
-    {
-        $columns = array_keys($data);
-        $placeholders = array_map(fn($column) => ":{$column}", $columns);
-
-        $sql = sprintf(
-            "INSERT INTO %s (%s) VALUES (%s)",
-            $this->table,
-            implode(', ', $columns),
-            implode(', ', $placeholders)
-        );
-
-        $statement = $this->db->prepare($sql);
-
-        foreach ($data as $column => $value) {
-            $statement->bindValue(":{$column}", $value);
-        }
-
-        return $statement->execute();
-    }
-
-
-    public function update(int $id, array $data): bool
+    // =========================
+    // MAP ROW → MODEL
+    // =========================
+    private function map(array $row): User
 {
-    // OPTIONAL: allow only real DB columns (IMPORTANT FIX)
-    $allowedColumns = ['username', 'email']; // 🔥 change based on your DB
+    $user = new User();
 
-    $data = array_intersect_key($data, array_flip($allowedColumns));
+    $user->setId((int)$row['user_id']);
+    $user->setName($row['username']);   // FIX HERE
+    $user->setEmail($row['email']);
+    $user->setPasswordHash($row['password']);
+    $user->setCreatedAt($row['created_at'] ?? null);
 
-    $columns = array_keys($data);
-
-    if (empty($columns)) {
-        return false;
-    }
-
-    $assignments = array_map(fn($column) => "{$column} = :{$column}", $columns);
-
-    $sql = sprintf(
-        "UPDATE %s SET %s WHERE %s = :id",
-        $this->table,
-        implode(', ', $assignments),
-        $this->primaryKey
-    );
-
-    $statement = $this->db->prepare($sql);
-
-    foreach ($data as $column => $value) {
-        $statement->bindValue(":{$column}", $value);
-    }
-
-    $statement->bindValue(':id', $id, PDO::PARAM_INT);
-
-    return $statement->execute();
+    return $user;
 }
-
-    // public function update(int $id, array $data): bool
-    // {
-    //     $columns = array_keys($data);
-    //     $assignments = array_map(fn($column) => "{$column} = :{$column}", $columns);
-
-    //     $sql = sprintf(
-    //         "UPDATE %s SET %s WHERE %s = :id",
-    //         $this->table,
-    //         implode(', ', $assignments),
-    //         $this->primaryKey
-    //     );
-
-    //     $statement = $this->db->prepare($sql);
-
-    //     foreach ($data as $column => $value) {
-    //         $statement->bindValue(":{$column}", $value);
-    //     }
-
-    //     $statement->bindValue(':id', $id, PDO::PARAM_INT);
-
-    //     return $statement->execute();
-    // }
-
-    public function delete(int $id): bool
+    // =========================
+    // FIND BY EMAIL
+    // =========================
+    public function findByEmail(string $email): ?User
     {
-        $statement = $this->db->prepare(
-            "DELETE FROM {$this->table} WHERE {$this->primaryKey} = :id"
+        $row = $this->fetchOne(
+            "SELECT * FROM users WHERE email = :email LIMIT 1",
+            ['email' => $email]
         );
 
-        $statement->bindParam(':id', $id, PDO::PARAM_INT);
-
-        return $statement->execute();
+        return $row ? $this->map($row) : null;
     }
 
-    public function findByEmail(string $email): ?array
+    // =========================
+    // FIND BY ID
+    // =========================
+    public function findById(int $id): ?User
     {
-        $result = $this->db->prepare(
-            "SELECT * FROM {$this->table} WHERE email = :email"
-        );
-
-        $result->bindParam(':email', $email, PDO::PARAM_STR);
-        $result->execute();
-
-        $user = $result->fetch(PDO::FETCH_ASSOC);
-        $result->closeCursor();
-
-        return $user === false ? null : $user;
+        $row = $this->getById($id);
+        return $row ? $this->map($row) : null;
     }
+
+    // =========================
+    // INSERT USER
+    // =========================
+   public function insertUser(User $user): bool
+{
+    return $this->create([
+        'username' => $user->getName(),
+        'email' => $user->getEmail(),
+        'password' => $user->getPasswordHash(),
+    ]);
+}
 }

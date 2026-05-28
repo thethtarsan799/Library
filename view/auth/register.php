@@ -245,7 +245,6 @@ function displayError($error)
 ?>
 
 <div class="register-container">
-
     <div class="register-card">
 
         <form method="POST" action="index.php?page=register-submit">
@@ -287,6 +286,17 @@ function displayError($error)
                 <?= displayError($error['password'] ?? '') ?>
             </span>
 
+            <!-- CONFIRM PASSWORD (FIXED) -->
+            <input 
+                type="password" 
+                name="confirm_password" 
+                placeholder="Confirm Password"
+            >
+
+            <span class="field-error">
+                <?= displayError($error['confirm_password'] ?? '') ?>
+            </span>
+
             <button type="submit">Register</button>
 
             <p class="login-link-text">
@@ -294,10 +304,7 @@ function displayError($error)
                 <a href="index.php?page=login">Login here</a>
             </p>
 
+        </form>
 
-
-
-</form>
-  </div>
-
+    </div>
 </div>

@@ -36,68 +36,9 @@ class AuthController extends BaseController
     public function registerPage(): void
     {
         $this->view('register');
+        // $this->view('auth/register');
     }
 
-    // public function register(): void
-    // {
-    //     try {
-    //         $username = $_POST['username'] ?? '';
-    //         $email = $_POST['email'] ?? '';
-    //         $password = $_POST['password'] ?? '';
-
-    //         $this->userService->register($username, $email, $password);
-
-    //         header("Location: index.php?page=login");
-    //         exit;
-
-    //     } catch (\Exception $e) {
-    //         echo $e->getMessage();
-    //     }
-    // }
-
-    // public function login(): void
-    // {
-    //     try {
-    //         $email = $_POST['email'] ?? '';
-    //         $password = $_POST['password'] ?? '';
-
-    //         if ($email === '' || $password === '') {
-    //             throw new \Exception('Email and password are required.');
-    //         }
-
-    //         echo 'Login submitted for: ' . htmlspecialchars($email, ENT_QUOTES, 'UTF-8');
-    //     } catch (\Exception $e) {
-    //         echo $e->getMessage();
-    //     }
-    // }
-//     public function loginSubmit(): void
-// {
-//     $data = [
-//         'email'    => $_POST['email'] ?? '',
-//         'password' => $_POST['password'] ?? ''
-//     ];
-
-//     $result = $this->userService->login($data);
-
-//     // login fail
-//     if (!$result['success']) {
-
-//         $this->view('auth/login', [
-//             'error' => $result['errors'],
-//             'old'   => $data
-//         ]);
-
-//         return;
-//     }
-
-//     // login success → session save
-//     $_SESSION['user_id'] = $result['user']['id'];
-//     $_SESSION['username'] = $result['user']['username'];
-
-//     // redirect home
-//     header("Location: index.php?page=home");
-//     exit;
-// }
 public function loginSubmit(): void
 {
     $data = [
@@ -120,187 +61,41 @@ public function loginSubmit(): void
 
     // ✅ Login success
     $_SESSION['user_id'] = $result['user']['user_id'] ?? $result['user']['id'];
-    $_SESSION['username'] = $result['user']['username'] ?? '';
-
+$_SESSION['username'] = $result['user']['name'] ?? '';
     // ✅ Redirect
     header('Location: index.php?page=home');
     exit;
 }
-//    public function loginSubmit(): void
-// {
-//     $email = $this->post('email');
-//     $password = $this->post('password');
 
-//     $user = $this->userService->findByEmail($email);
+public function registerSubmit(): void
+{
+        //die("CONTROLLER HIT");
+    //die('<pre>' . print_r($_POST, true) . '</pre>');
 
-//     $userId = $user['user_id'] ?? $user['id'] ?? null;
+    $data = [
+        'username' => $this->post('username'),
+        'email' => $this->post('email'),
+        'password' => $this->post('password'),
+        'confirm_password' => $this->post('confirm_password')
+    ];
 
-//     if ($user && $userId !== null && password_verify($password, $user['password'])) {
-//         $_SESSION['user_id'] = $userId;
-//         $_SESSION['username'] = $user['username'] ?? '';
-
-//         header("Location: index.php?page=home");
-//         exit;
-//     }
-
-//     $this->view('auth/login');
-// }
-
-//     public function loginSubmit(): void
-// {
-//     $data = [
-//         'email'    => $this->post('email'),
-//         'password' => $this->post('password')
-//     ];
-
-//       // ✅ VALIDATION 
-//     $validator = new Validator();
-
-//     $errors = $validator->validate(
-//         $data,
-//         LoginRequest::rules()
-//     );
-
-//     $error = [];
-
-// $email = trim($_POST['email'] ?? '');
-// $password = trim($_POST['password'] ?? '');
-
-// if ($email === '') {
-//     $error['email'] = 'Email is required';
-// }
-
-// if ($password === '') {
-//     $error['password'] = 'Password is required';
-// }
-
-//     // ❌ error ရှိရင် login page ပြန်ပြ
-//     if (!empty($errors)) {
-//         $this->view('auth/login', [
-//             'error' => $errors,
-//             'old' => $data
-//         ]);
-//         return;
-//     }
-
-//     $result = $this->userService->login($data);
-
-//     if (!$result['success']) {
-//         $this->view('auth/login', [
-//             'error' => $result['errors'],
-//             'old' => $data
-//         ]);
-//         return;
-//     }
-
-//     $_SESSION['user_id'] = $result['user']['user_id'] ?? $result['user']['id'];
-//     $_SESSION['username'] = $result['user']['username'];
-
-//     $this->redirect('index.php?page=home');
-// }
-
-//         public function loginSubmit(): void
-//     {
-//         if (session_status() === PHP_SESSION_NONE) {
-//             session_start();
-//         }
-
-//         $email = $_POST['email'] ?? '';
-//         $password = $_POST['password'] ?? '';
-
-//         $user = $this->userService->findByEmail($email);
-
-//     if (!$user || !password_verify($password, $user['password'])) {
-//         $error['email'] = "Invalid email or password";
-//         $this->view('auth/login', [
-//             'error' => $error,
-//             'old' => $_POST
-//         ]);
-//         return;
-//     }
-
-//     // ✅ SUCCESS LOGIN
-//     $_SESSION['user_id'] = $user['user_id'];
-//     $_SESSION['username'] = $user['username'];
-
-//     // IMPORTANT: redirect
-//     header("Location: index.php?page=home");
-//     exit;
-// }
-//         /* REGISTER */
-    public function registerSubmit(): void
-    {
-//         use App\Request\RegisterUserRequest;
-// use App\Validation\Validator;
-
-// $validator = new Validator();
-
-// $errors = $validator->validate($_POST, RegisterUserRequest::rules());
-
-// if (!empty($errors)) {
-//     // return errors to view
-// }
-        $data = [
-            'username' => $this->post('username'),
-            'email' => $this->post('email'),
-            'password' => $this->post('password')
-        ];
-
-         $validator = new Validator();
-
-    $errors = $validator->validate(
-        $data,
-        RegisterUserRequest::rules()
-    );
-
-     // ❌ error ရှိရင် form ပြန်ပြ
-    if (!empty($errors)) {
-        $this->view('auth/register', [
-            'error' => $errors,
-            'old' => $data
-        ]);
-        return;
-    }
-
-        // 👉 CALL SERVICE (validation happens inside service)
     $result = $this->userService->register($data);
 
-    // ❌ validation failed
+
     if (!$result['success']) {
+
         $this->view('auth/register', [
             'error' => $result['errors'],
             'old' => $data
         ]);
+
         return;
     }
 
-   
-    // ✅ success
-    $this->redirect('index.php?page=login');
-
-
-
-        // if ($this->userService->createUser($data)) {
-        //     $this->redirect('index.php?page=login');
-        //     return;
-        // }
-
-        // $error = 'Registration failed. Please try again.';
-
-        // if (empty($data['email'])) {
-        //     $error = 'Email is required.';
-        // } elseif ($this->userService->findByEmail($data['email']) !== null) {
-        //     $error = 'This email is already registered.';
-        // }
-
-        // $this->view('auth/register', [
-        //     'error' => $error,
-        //     'old' => [
-        //         'username' => $data['username'],
-        //         'email' => $data['email']
-        //     ]
-        // ]);
-    }
+    // SUCCESS
+    header("Location: index.php?page=login");
+    exit;
+}
 
     public function register(): void
 {

@@ -2,241 +2,189 @@
 
 namespace App\Services;
 
-use App\Interfaces\UserRepositoryInterface;
-use App\Models\User;
+use App\Repositories\UserRepository;
 use App\Validation\Validator;
+use App\Request\RegisterUserRequest;
+use App\Request\LoginRequest;
+use App\Models\User;
 
 class UserService
 {
+    private UserRepository $repo;
     private Validator $validator;
-    private UserRepositoryInterface $repo;
 
-    public function __construct(UserRepositoryInterface $repo, Validator $validator)
-    {
+    public function __construct(
+        UserRepository $repo,
+        Validator $validator
+    ) {
         $this->repo = $repo;
         $this->validator = $validator;
     }
 
+    public function getUsers(): array
+    {
+        return $this->repo->getAll();
+    }
+
+    public function getUser(int $id): ?User
+    {
+        return $this->repo->findById($id);
+    }
+
     public function register(array $data): array
     {
-        // 1. Validate using model rules
-        if (!$this->validator->validate($data, User::rules())) {
+            //die('REGISTER METHOD CALLED');
+        $errors = $this->validator->validate(
+            $data,
+            RegisterUserRequest::rules()
+        );
+
+        if (!empty($errors)) {
             return [
                 'success' => false,
-                'errors' => $this->validator->errors()
+                'errors' => $errors
             ];
         }
 
-        // 2. Business logic
-        if ($this->repo->findByEmail($data['email'])) {
+        $name = trim($data['username'] ?? '');
+        $email = trim($data['email'] ?? '');
+        $password = trim($data['password'] ?? '');
+        $confirmPassword = trim($data['confirm_password'] ?? '');
+
+        if (!$name || !$email || !$password || !$confirmPassword) {
             return [
                 'success' => false,
-                'message' => 'Email already exists'
+                'errors' => [
+                    'form' => 'All fields are required'
+                ]
             ];
         }
 
-        $data['password'] = password_hash($data['password'], PASSWORD_BCRYPT);
+        if (strlen($name) < 3) {
+            return [
+                'success' => false,
+                'errors' => [
+                    'username' => 'Username too short'
+                ]
+            ];
+        }
 
-        $this->repo->create($data);
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return [
+                'success' => false,
+                'errors' => [
+                    'email' => 'Invalid email'
+                ]
+            ];
+        }
+
+        if (strlen($password) < 6) {
+            return [
+                'success' => false,
+                'errors' => [
+                    'password' => 'Password too short'
+                ]
+            ];
+        }
+
+        if ($password !== $confirmPassword) {
+            return [
+                'success' => false,
+                'errors' => [
+                    'confirm_password' => 'Passwords do not match'
+                ]
+            ];
+        }
+
+        if ($this->repo->findByEmail($email)) {
+            return [
+                'success' => false,
+                'errors' => [
+                    'email' => 'Email already exists'
+                ]
+            ];
+        }
+
+        $user = new User();
+        $user->setName($name);
+        $user->setEmail($email);
+        $user->setPasswordHash(password_hash($password, PASSWORD_DEFAULT));
+
+        $saved = $this->repo->insertUser($user);
+
+        if (!$saved) {
+            return [
+                'success' => false,
+                'errors' => [
+                    'database' => 'Failed to register user'
+                ]
+            ];
+        }
 
         return [
-            'success' => true,
-            'message' => 'User registered successfully'
+            'success' => true
         ];
     }
 
     public function login(array $data): array
-{
-    // validate
-    if (!$this->validator->validate($data, [
-        'email' => [
-            'required' => true,
-            'email' => true
-        ],
-        'password' => [
-            'required' => true
-        ]
-    ])) {
+    {
+        $errors = $this->validator->validate(
+            $data,
+            LoginRequest::rules()
+        );
+
+        if (!empty($errors)) {
+            return [
+                'success' => false,
+                'errors' => $errors
+            ];
+        }
+
+        $email = trim($data['email'] ?? '');
+        $password = trim($data['password'] ?? '');
+
+        if (!$email || !$password) {
+            return [
+                'success' => false,
+                'errors' => [
+                    'form' => 'Email and password required'
+                ]
+            ];
+        }
+
+        $user = $this->repo->findByEmail($email);
+
+        if (!$user) {
+            return [
+                'success' => false,
+                'errors' => [
+                    'email' => 'User not found'
+                ]
+            ];
+        }
+
+        if (!password_verify($password, $user->getPasswordHash())) {
+            return [
+                'success' => false,
+                'errors' => [
+                    'password' => 'Invalid password'
+                ]
+            ];
+        }
 
         return [
-            'success' => false,
-            'errors' => $this->validator->errors()
+            'success' => true,
+            'user' => $user->toArray()
         ];
     }
 
-    // find user
-    $user = $this->repo->findByEmail($data['email']);
-
-    // email not found
-    if (!$user) {
+    public function deleteUser(int $id): array
+    {
+        $result = $this->repo->delete($id);
 
         return [
-            'success' => false,
-            'errors' => [
-                'email' => 'User not found'
-            ]
+            'success' => $result,
+            'message' => $result ? 'Deleted successfully' : 'Delete failed'
         ];
     }
-
-    // password check
-    if (!password_verify($data['password'], $user['password'])) {
-
-        return [
-            'success' => false,
-            'errors' => [
-                'password' => 'Incorrect password'
-            ]
-        ];
-    }
-
-    // LOGIN SUCCESS
-    return [
-        'success' => true,
-        'user' => [
-            'user_id' => $user['user_id'] ?? $user['id'] ?? null,
-            'id' => $user['user_id'] ?? $user['id'] ?? null,
-            'username' => $user['username'] ?? ''
-        ]
-    ];
 }
-
-}
-
-// class UserService
-// {
-//     private UserRepository $repo;
-//     private UserValidator $validator;
-
-//        /*< public function register(array $data): array
-//     {
-//         $errors = $this->validator->validateRegister($data);
-
-//         if (!empty($errors)) {
-//             return [
-//                 'success' => false,
-//                 'errors' => $errors
-//             ];
-//         }
-
-//         // business logic (not controller)
-//         $data['password'] = password_hash($data['password'], PASSWORD_BCRYPT);
-
-//         $this->repo->create($data);
-
-//         return [
-//             'success' => true
-//         ];
-//     }*/
-
-
-//         public function register(array $data): array
-//     {
-//         // ⚠️ ဒီနေရာက ဒေတာဟောင်းတွေကို စစ်တဲ့ Validator အဟောင်းကြောင့် ပိတ်မိနေတာ ဖြစ်နိုင်ပါတယ်
-//         // $errors = $this->validator->validateRegister($data);
-
-//         // အီးမေးလ် ပွားနေခြင်း ရှိမရှိကို စနစ်တကျ ကြိုတင်စစ်ဆေးပါမယ်
-//         if ($this->findByEmail($data['email']) !== null) {
-//             return [
-//                 'success' => false,
-//                 'errors'  => ['email' => ['This email is already registered.']]
-//             ];
-//         }
-
-//         // ပါတ်စ်ဝပ်ကို စိတ်ချရအောင် Hash လုပ်မယ်
-//         $data['password'] = password_hash($data['password'], PASSWORD_BCRYPT);
-
-//         // ဒေတာဘေ့စ်ထဲသို့ သန့်ရှင်းစွာ သွင်းယူခြင်း
-//         $inserted = $this->repo->create($data);
-
-//         if (!$inserted) {
-//             return [
-//                 'success' => false,
-//                 'errors'  => ['general' => ['Database insertion failed.']]
-//             ];
-//         }
-
-//         return [
-//             'success' => true
-//         ];
-//     }
-
-//     public function login(array $data): array
-//     {
-//         $errors = $this->validator->validateLogin($data);
-
-//         if (!empty($errors)) {
-//             return [
-//                 'success' => false,
-//                 'errors' => $errors
-//             ];
-//         }
-
-//         $user = $this->repo->findByEmail($data['email']);
-
-//     if (!$user) {
-//         return [
-//             'success' => false,
-//             'errors' => ['email' => 'User not found']
-//         ];
-//     }
-
-//     // 3. verify password
-//     if (!password_verify($data['password'], $user['password'])) {
-//         return [
-//             'success' => false,
-//             'errors' => ['password' => 'Incorrect password']
-//         ];
-//     }
-
-//     return [
-//         'success' => true,
-//         'user' => $user
-//     ];
-// }
-
-//     public function __construct(UserRepository $repo, UserValidator $validator)
-//     {
-//         $this->repo = $repo;
-//            $this->validator = $validator;
-//     }
-
-//     public function getUsers(): array
-//     {
-//         return $this->repo->getAll();
-//     }
-
-//     public function getUser(int $id): ?array
-//     {
-//         return $this->repo->getById($id);
-//     }
-
-//     public function findByEmail(string $email): ?array
-//     {
-//         return $this->repo->findByEmail($email);
-//     }
-
-//     public function createUser(array $data): bool
-//     {
-//         if (empty($data['email']) || $this->findByEmail($data['email']) !== null) {
-//             return false;
-//         }
-
-//         $data['password'] = password_hash($data['password'], PASSWORD_BCRYPT);
-
-//         return $this->repo->create($data);
-//     }
-
-//     public function updateUser(int $id, array $data): bool
-//     {
-//         if (isset($data['password'])) {
-//             $data['password'] = password_hash($data['password'], PASSWORD_BCRYPT);
-//         }
-
-//         return $this->repo->update($id, $data);
-//     }
-
-//     public function deleteUser(int $id): bool
-//     {
-//         return $this->repo->delete($id);
-//     }
-// }
