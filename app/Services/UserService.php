@@ -30,7 +30,8 @@ class UserService
         ];
 
         $errors = $this->validator->validate($data, RegisterUserRequest::rules());
-
+//         var_dump($errors);
+// exit;
         if (!empty($errors)) {
             return [
                 'success' => false,

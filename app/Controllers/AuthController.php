@@ -58,6 +58,7 @@ class AuthController extends BaseController
     /* REGISTER */
     public function registerSubmit(): void
     {
+        
         $dto = new UserDTO(
             name: $_POST['username'] ?? '',
             email: $_POST['email'] ?? '',
