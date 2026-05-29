@@ -6,38 +6,30 @@ use App\Repositories\UserRepository;
 use App\Validation\Validator;
 use App\Request\RegisterUserRequest;
 use App\Request\LoginRequest;
+use App\DTO\UserDTO;
+use App\Mapper\UserMapper;
 use App\Models\User;
 
 class UserService
 {
-    private UserRepository $repo;
-    private Validator $validator;
-
     public function __construct(
-        UserRepository $repo,
-        Validator $validator
-    ) {
-        $this->repo = $repo;
-        $this->validator = $validator;
-    }
+        private UserRepository $repo,
+        private Validator $validator
+    ) {}
 
-    public function getUsers(): array
+    /* =========================
+        REGISTER
+    ========================= */
+    public function register(UserDTO $dto): array
     {
-        return $this->repo->getAll();
-    }
+        $data = [
+            'username' => $dto->name,
+            'email' => $dto->email,
+            'password' => $dto->password,
+            'confirm_password' => $dto->confirmPassword
+        ];
 
-    public function getUser(int $id): ?User
-    {
-        return $this->repo->findById($id);
-    }
-
-    public function register(array $data): array
-    {
-            //die('REGISTER METHOD CALLED');
-        $errors = $this->validator->validate(
-            $data,
-            RegisterUserRequest::rules()
-        );
+        $errors = $this->validator->validate($data, RegisterUserRequest::rules());
 
         if (!empty($errors)) {
             return [
@@ -46,57 +38,7 @@ class UserService
             ];
         }
 
-        $name = trim($data['username'] ?? '');
-        $email = trim($data['email'] ?? '');
-        $password = trim($data['password'] ?? '');
-        $confirmPassword = trim($data['confirm_password'] ?? '');
-
-        if (!$name || !$email || !$password || !$confirmPassword) {
-            return [
-                'success' => false,
-                'errors' => [
-                    'form' => 'All fields are required'
-                ]
-            ];
-        }
-
-        if (strlen($name) < 3) {
-            return [
-                'success' => false,
-                'errors' => [
-                    'username' => 'Username too short'
-                ]
-            ];
-        }
-
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            return [
-                'success' => false,
-                'errors' => [
-                    'email' => 'Invalid email'
-                ]
-            ];
-        }
-
-        if (strlen($password) < 6) {
-            return [
-                'success' => false,
-                'errors' => [
-                    'password' => 'Password too short'
-                ]
-            ];
-        }
-
-        if ($password !== $confirmPassword) {
-            return [
-                'success' => false,
-                'errors' => [
-                    'confirm_password' => 'Passwords do not match'
-                ]
-            ];
-        }
-
-        if ($this->repo->findByEmail($email)) {
+        if ($this->repo->findByEmail($dto->email)) {
             return [
                 'success' => false,
                 'errors' => [
@@ -105,33 +47,32 @@ class UserService
             ];
         }
 
-        $user = new User();
-        $user->setName($name);
-        $user->setEmail($email);
-        $user->setPasswordHash(password_hash($password, PASSWORD_DEFAULT));
+        // ⭐ MAPPER USED HERE
+        $user = UserMapper::toModel($dto);
+
+        // password hashing stays in service
+        $user->setPasswordHash(
+            password_hash($dto->password, PASSWORD_DEFAULT)
+        );
 
         $saved = $this->repo->insertUser($user);
 
-        if (!$saved) {
-            return [
-                'success' => false,
-                'errors' => [
-                    'database' => 'Failed to register user'
-                ]
-            ];
-        }
-
         return [
-            'success' => true
+            'success' => $saved
         ];
     }
 
-    public function login(array $data): array
+    /* =========================
+        LOGIN
+    ========================= */
+    public function login(UserDTO $dto): array
     {
-        $errors = $this->validator->validate(
-            $data,
-            LoginRequest::rules()
-        );
+        $data = [
+            'email' => $dto->email,
+            'password' => $dto->password
+        ];
+
+        $errors = $this->validator->validate($data, LoginRequest::rules());
 
         if (!empty($errors)) {
             return [
@@ -140,19 +81,7 @@ class UserService
             ];
         }
 
-        $email = trim($data['email'] ?? '');
-        $password = trim($data['password'] ?? '');
-
-        if (!$email || !$password) {
-            return [
-                'success' => false,
-                'errors' => [
-                    'form' => 'Email and password required'
-                ]
-            ];
-        }
-
-        $user = $this->repo->findByEmail($email);
+        $user = $this->repo->findByEmail($dto->email);
 
         if (!$user) {
             return [
@@ -163,7 +92,7 @@ class UserService
             ];
         }
 
-        if (!password_verify($password, $user->getPasswordHash())) {
+        if (!password_verify($dto->password, $user->getPasswordHash())) {
             return [
                 'success' => false,
                 'errors' => [
@@ -178,13 +107,9 @@ class UserService
         ];
     }
 
-    public function deleteUser(int $id): array
+    public function logout(): void
     {
-        $result = $this->repo->delete($id);
-
-        return [
-            'success' => $result,
-            'message' => $result ? 'Deleted successfully' : 'Delete failed'
-        ];
+        session_unset();
+        session_destroy();
     }
 }

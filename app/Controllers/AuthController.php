@@ -3,140 +3,89 @@
 namespace App\Controllers;
 
 use App\Services\UserService;
-use App\Request\RegisterUserRequest;
-use App\Request\LoginRequest;
-use App\Validation\Validator;
+use App\DTO\UserDTO;
 
 class AuthController extends BaseController
 {
-    private UserService $userService;
+    public function __construct(
+        private UserService $userService
+    ) {}
 
-    public function __construct(UserService $userService)
+    public function showLogin(): void
     {
-        $this->userService = $userService;
+        $this->view('auth/login', [
+            'errors' => $_SESSION['errors'] ?? [],
+            'success' => $_SESSION['success'] ?? ''
+        ]);
+
+        unset($_SESSION['errors'], $_SESSION['success']);
     }
 
     public function showRegister(): void
     {
-        $this->view('auth/register');
-    }
-
-    public function showLogin(): void
-    {
-        $this->view('auth/login');
-    }
-
-        /* LOGIN PAGE */
-    public function loginPage(): void
-    {
-        $this->view('auth/login');
-    }
-
-    /* REGISTER PAGE */
-    public function registerPage(): void
-    {
-        $this->view('register');
-        // $this->view('auth/register');
-    }
-
-public function loginSubmit(): void
-{
-    $data = [
-        'email' => $_POST['email'] ?? '',
-        'password' => $_POST['password'] ?? ''
-    ];
-
-    $result = $this->userService->login($data);
-
-    // ❌ Login fail
-    if (!$result['success']) {
-
-        $this->view('auth/login', [
-            'error' => $result['errors'],
-            'old' => $data
-        ]);
-
-        return;
-    }
-
-    // ✅ Login success
-    $_SESSION['user_id'] = $result['user']['user_id'] ?? $result['user']['id'];
-$_SESSION['username'] = $result['user']['name'] ?? '';
-    // ✅ Redirect
-    header('Location: index.php?page=home');
-    exit;
-}
-
-public function registerSubmit(): void
-{
-        //die("CONTROLLER HIT");
-    //die('<pre>' . print_r($_POST, true) . '</pre>');
-
-    $data = [
-        'username' => $this->post('username'),
-        'email' => $this->post('email'),
-        'password' => $this->post('password'),
-        'confirm_password' => $this->post('confirm_password')
-    ];
-
-    $result = $this->userService->register($data);
-
-
-    if (!$result['success']) {
-
         $this->view('auth/register', [
-            'error' => $result['errors'],
-            'old' => $data
+            'errors' => $_SESSION['errors'] ?? []
         ]);
 
-        return;
+        unset($_SESSION['errors']);
     }
 
-    // SUCCESS
-    header("Location: index.php?page=login");
-    exit;
-}
+    /* LOGIN */
+    public function loginSubmit(): void
+    {
+        $dto = new UserDTO(
+            email: $_POST['email'] ?? '',
+            password: $_POST['password'] ?? ''
+        );
 
-    public function register(): void
-{
-    $errors = [];
+        $result = $this->userService->login($dto);
 
-    $username = trim($_POST['username'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $password = trim($_POST['password'] ?? '');
+        if (!$result['success']) {
+            $this->view('auth/login', [
+                'errors' => $result['errors'],
+                'old' => $_POST
+            ]);
+            return;
+        }
 
-    // Validation
-    if ($username === '') {
-        $errors['username'] = 'Username is required';
+        $_SESSION['user_id'] = $result['user']['id'];
+        $_SESSION['username'] = $result['user']['name'];
+
+        header('Location: index.php?page=home');
+        exit;
     }
 
-    if ($email === '') {
-        $errors['email'] = 'Email is required';
-    }
+    /* REGISTER */
+    public function registerSubmit(): void
+    {
+        $dto = new UserDTO(
+            name: $_POST['username'] ?? '',
+            email: $_POST['email'] ?? '',
+            password: $_POST['password'] ?? '',
+            confirmPassword: $_POST['confirm_password'] ?? ''
+        );
 
-    if ($password === '') {
-        $errors['password'] = 'Password is required';
-    }
+        $result = $this->userService->register($dto);
 
-    // If errors exist
-    if (!empty($errors)) {
-        $this->view('auth/register', [
-            'errors' => $errors,
-            'old' => $_POST
-        ]);
-        return;
-    }
+        if (!$result['success']) {
+            $this->view('auth/register', [
+                'errors' => $result['errors'],
+                'old' => $_POST
+            ]);
+            return;
+        }
 
-    // Save user here
-    echo "Register Success";
-}
+        $_SESSION['success'] = "Registration successful";
+
+        header('Location: index.php?page=login');
+        exit;
+    }
 
     public function logout(): void
-{
-    session_unset();
-    session_destroy();
+    {
+        $this->userService->logout();
 
-    header("Location: index.php?page=login");
-    exit;
-}
+        header('Location: index.php?page=login');
+        exit;
+    }
 }
