@@ -3,6 +3,8 @@
 namespace App\Controllers;
 
 use App\Services\CatalogService;
+use App\Exceptions\NotFoundException;
+
 
 class CatalogController extends BaseController
 {

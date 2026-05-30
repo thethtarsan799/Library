@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 /**
  * Front Controller
  * Main Application Entry
@@ -11,6 +12,17 @@ error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
 define('BASE_PATH', dirname(__DIR__));
+
+// require_once BASE_PATH . '/vendor/autoload.php';
+
+// var_dump(file_exists(BASE_PATH . '/app/Core/ErrorHandler.php'));
+// var_dump(class_exists(\App\Core\ErrorHandler::class));
+
+// exit;
+require_once BASE_PATH . '/vendor/autoload.php';
+
+use App\Error\ErrorHandler;
+ErrorHandler::register();
 
 // $page = $_GET['page'] ?? 'login';
 
@@ -71,6 +83,7 @@ use App\Controllers\Api\ApiSuggestController;
 use App\Controllers\AuthController;
 
 // $authController = new AuthController($userService);
+// ErrorHandler::register();
 
 
 
@@ -146,10 +159,15 @@ $page = $_GET['page'] ?? 'login';
 */
 
 $publicPages = [
+     'home',
     'login',
     'login-submit',
     'register',
     'register-submit',
+    // 'login',
+    // 'login-submit',
+    // 'register',
+    // 'register-submit',
     // API ROUTES
     'api-home',
     'api-catalog',
@@ -266,10 +284,75 @@ switch ($page) {
     |--------------------------------------------------------------------------
     */
 
-    default:
-        http_response_code(404);
+//     default:
+//         http_response_code(404);
 
-        echo "404 Page Not Found";
-        break;
-}
+//         echo "404 Page Not Found";
+//         break;
+default:
+
+    http_response_code(404);
+
+    echo '
+    <div style="
+        max-width:700px;
+        margin:40px auto;
+        padding:20px 25px;
+        background:#fff;
+        border-left:6px solid #e74c3c;
+        border-radius:12px;
+        box-shadow:0 8px 20px rgba(0,0,0,0.1);
+        font-family:Segoe UI, Arial, sans-serif;
+    ">
+
+        <div style="
+            display:flex;
+            align-items:center;
+            gap:15px;
+        ">
+
+            <div style="
+                font-size:40px;
+            ">
+                ⚠️
+            </div>
+
+            <div>
+                <h2 style="
+                    margin:0;
+                    color:#e74c3c;
+                ">
+                    404 - Page Not Found
+                </h2>
+
+                <p style="
+                    margin:8px 0 0 0;
+                    color:#555;
+                    font-size:15px;
+                ">
+                    The page you are looking for does not exist, has been removed,
+                    or the URL is incorrect.
+                </p>
+            </div>
+
+        </div>
+
+ <div style="margin-top:20px;">
+            <a href="index.php?page=home"
+               style="
+                    display:inline-block;
+                    background:#e74c3c;
+                    color:white;
+                    text-decoration:none;
+                    padding:10px 18px;
+                    border-radius:8px;
+                    font-weight:bold;
+               ">
+                🏠 Back to Home
+            </a>
+        </div>
+    </div>
+    ';
+
+    break;}
 

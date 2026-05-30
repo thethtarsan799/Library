@@ -1,15 +1,8 @@
-<!-- <?php
-// if (session_status() === PHP_SESSION_NONE) {
-//     session_start();
-// }
-?> -->
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <title><?= htmlspecialchars($pageTitle ?? 'Media Library') ?></title>
-
     <link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css">
 </head>
 <body>
@@ -20,50 +13,50 @@
 <header class="header">
     <div class="wrapper">
 
-        <!-- LOGO -->
         <h1 class="logo">
-            <a href="<?= BASE_URL ?>/Public/index.php">
+            <a href="<?= BASE_URL ?>/Public/index.php?page=home">
                 <img src="<?= BASE_URL ?>/img/Brand-title.png" alt="Media Library">
             </a>
         </h1>
 
-        <!-- NAVIGATION -->
         <ul class="nav">
 
-            <li class="<?= ($section === 'books') ? 'on' : '' ?>">
+            <li class="<?= (isset($section) && $section === 'books') ? 'on' : '' ?>">
                 <a href="<?= BASE_URL ?>/Public/index.php?page=catalog&cat=books">
-                    <img src="<?= BASE_URL ?>/img/book.png" alt="">
+                    <img src="<?= BASE_URL ?>/img/book.png">
                     Books
                 </a>
             </li>
 
-            <li class="<?= ($section === 'movies') ? 'on' : '' ?>">
+            <li class="<?= (isset($section) && $section === 'movies') ? 'on' : '' ?>">
                 <a href="<?= BASE_URL ?>/Public/index.php?page=catalog&cat=movies">
-                    <img src="<?= BASE_URL ?>/img/movie.png" alt="">
+                    <img src="<?= BASE_URL ?>/img/movie.png">
                     Movies
                 </a>
             </li>
 
-            <li class="<?= ($section === 'music') ? 'on' : '' ?>">
+            <li class="<?= (isset($section) && $section === 'music') ? 'on' : '' ?>">
                 <a href="<?= BASE_URL ?>/Public/index.php?page=catalog&cat=music">
-                    <img src="<?= BASE_URL ?>/img/music.png" alt="">
+                    <img src="<?= BASE_URL ?>/img/music.png">
                     Music
                 </a>
             </li>
 
-            <li class="<?= ($section === 'suggest') ? 'on' : '' ?>">
+            <li class="<?= (isset($section) && $section === 'suggest') ? 'on' : '' ?>">
                 <a href="<?= BASE_URL ?>/Public/index.php?page=suggest">
-                    <img src="<?= BASE_URL ?>/img/suggestion.png" alt="">
+                    <img src="<?= BASE_URL ?>/img/suggestion.png">
                     Suggest
                 </a>
             </li>
 
-            <!-- LOGIN / LOGOUT -->
-            <?php if (isset($_SESSION['user_id'])) : ?>
+            <?php if (!empty($_SESSION['user_id'])): ?>
 
-                <li class="user-nav">
-                    Welcome,
-                    <?= htmlspecialchars($_SESSION['username']) ?>
+                <?php $userName = $_SESSION['username'] ?? 'User'; ?>
+
+                <li>
+                    <span style="color:#fff; font-weight: 500; padding: 0 10px;">
+                        👤 <?= htmlspecialchars($userName) ?>
+                    </span>
                 </li>
 
                 <li>
@@ -72,7 +65,7 @@
                     </a>
                 </li>
 
-            <?php else : ?>
+            <?php else: ?>
 
                 <li>
                     <a href="<?= BASE_URL ?>/Public/index.php?page=login">
@@ -93,7 +86,6 @@
     </div>
 </header>
 
-<!-- SEARCH BAR -->
 <?php if (empty($hideSearch)): ?>
 
 <div class="search">
